@@ -1,0 +1,36 @@
+/* Target only text inputs (email, username, password) */
+input[type="email"],
+input[type="text"],
+input[type="password"] {
+    padding: 12px 60px; 
+    width: 100%;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+    padding-left: 15px; /* Override left padding specifically */
+    padding-right: 60px; /* Keep right padding for visual balance */
+}
+
+/* Specifically target the submit button */
+input[type="submit"] {
+    background-color: #007BFF;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    text-decoration: none;
+    width: 100%;
+    text-align: center; /* This only affects the submit button */
+}
+
+
+/* Target all input placeholders */
+.form-control::placeholder {
+    text-align: start;
+}
+
+.login-area {
+    grid-column: 3;
+    text-align: end;
+}

@@ -1,0 +1,280 @@
+{% extends "base.html" %}
+
+{% block title %}Search Stocks - StockDiary{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="mb-4">Search Stocks</h1>
+    
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <form method="POST">
+                        <div class="input-group mb-3">
+                            <input 
+                                type="text" 
+                                class="form-control form-control-lg" 
+                                name="query"
+                                placeholder="Enter stock symbol (e.g., AAPL, TSLA, MSFT)" 
+                                value="{{ query or '' }}"
+                                autofocus
+                            >
+                            <button class="btn btn-primary btn-lg" type="submit">
+                                <i class="fas fa-search me-2"></i>Search
+                            </button>
+                        </div>
+                    </form>
+
+                    
+                    {% if results %}
+                        {% if results.found %}
+                            <!-- Stock Found - Detailed View -->
+                            <div class="mt-4">
+                                <!-- Header with Stock Name and Price -->
+                                <div class="d-flex justify-content-between align-items-center mb-4">
+                                    <div>
+                                        <h2 class="mb-1">{{ results.symbol }}</h2>
+                                        <p class="text-muted mb-0">{{ results.name }}</p>
+                                    </div>
+                                    <div class="text-end">
+                                        <h2 class="mb-0">
+                                            {% if results.current_price %}
+                                                ${{ "%.2f"|format(results.current_price) }}
+                                            {% else %}
+                                                <span class="text-muted">N/A</span>
+                                            {% endif %}
+                                        </h2>
+                                        <small class="text-muted">{{ results.currency }}</small>
+                                    </div>
+                                </div>
+                                
+                                <hr>
+                                
+                                <!-- Performance Metrics -->
+                                <h5 class="mb-3">
+                                    <i class="fas fa-chart-line me-2"></i>Performance
+                                </h5>
+                                <div class="row mb-4">
+                                    {% for period, value in [('1D', results.performance['1d']), 
+                                                             ('5D', results.performance['5d']), 
+                                                             ('1M', results.performance['1mo']), 
+                                                             ('3M', results.performance['3mo']), 
+                                                             ('YTD', results.performance['ytd']), 
+                                                             ('1Y', results.performance['1y'])] %}
+                                    <div class="col-md-2 col-sm-4 mb-3">
+                                        <div class="card border-0 {% if value and value >= 0 %}bg-success{% else %}bg-danger{% endif %} bg-opacity-10">
+                                            <div class="card-body text-center py-2">
+                                                <small class="text-muted d-block">{{ period }}</small>
+                                                <strong class="{% if value and value >= 0 %}text-success{% else %}text-danger{% endif %}">
+                                                    {% if value is not none %}
+                                                        {{ "%.2f"|format(value) }}%
+                                                    {% else %}
+                                                        N/A
+                                                    {% endif %}
+                                                </strong>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                
+                                <!-- Key Statistics -->
+                                <h5 class="mb-3">
+                                    <i class="fas fa-info-circle me-2"></i>Key Statistics
+                                </h5>
+                                <div class="row mb-4">
+                                    <div class="col-md-6">
+                                        <table class="table table-sm">
+                                            <tr>
+                                                <td><strong>Market Cap</strong></td>
+                                                <td class="text-end">
+                                                    {% if results.stats.market_cap > 0 %}
+                                                        ${{ "%.2fB"|format(results.stats.market_cap / 1000000000) }}
+                                                    {% else %}
+                                                        N/A
+                                                    {% endif %}
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>P/E Ratio</strong></td>
+                                                <td class="text-end">
+                                                    {% if results.stats.pe_ratio %}
+                                                        {{ "%.2f"|format(results.stats.pe_ratio) }}
+                                                    {% else %}
+                                                        N/A
+                                                    {% endif %}
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Dividend Yield</strong></td>
+                                                <td class="text-end">
+                                                    {% if results.stats.dividend_yield %}
+                                                        {{ "%.2f"|format(results.stats.dividend_yield) }}%
+                                                    {% else %}
+                                                        N/A
+                                                    {% endif %}
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <table class="table table-sm">
+                                            <tr>
+                                                <td><strong>52 Week High</strong></td>
+                                                <td class="text-end">
+                                                    {% if results.stats['52w_high'] %}
+                                                        ${{ "%.2f"|format(results.stats['52w_high']) }}
+                                                    {% else %}
+                                                        N/A
+                                                    {% endif %}
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>52 Week Low</strong></td>
+                                                <td class="text-end">
+                                                    {% if results.stats['52w_low'] %}
+                                                        ${{ "%.2f"|format(results.stats['52w_low']) }}
+                                                    {% else %}
+                                                        N/A
+                                                    {% endif %}
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Volume</strong></td>
+                                                <td class="text-end">
+                                                    {% if results.stats.volume > 0 %}
+                                                        {{ "{:,}".format(results.stats.volume) }}
+                                                    {% else %}
+                                                        N/A
+                                                    {% endif %}
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                        {% else %}
+                            <!-- Error Result -->
+                            <div class="alert alert-danger mt-4">
+                                <h5 class="alert-heading">
+                                    <i class="fas fa-exclamation-circle me-2"></i>Not Found
+                                </h5>
+                                <p class="mb-0">{{ results.error }}</p>
+                            </div>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Chart OUTSIDE the main card, but still inside col-md-10 -->
+            {% if results and results.found %}
+            <!-- Price Chart -->
+            <div class="card border-0 shadow-sm mb-4 mt-4">
+                <div class="card-body">
+                    <h5 class="mb-3">
+                        <i class="fas fa-chart-area me-2"></i>1 Year Price History
+                    </h5>
+                    <div style="position: relative; height: 400px;">
+                        <canvas id="priceChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Action Button -->
+            <div class="text-center mb-4">
+                <a href="{{ url_for('entries.add_entry') }}" class="btn btn-success btn-lg">
+                    <i class="fas fa-plus me-2"></i>Add {{ results.symbol }} to Portfolio
+                </a>
+            </div>
+            
+            <!-- Hidden data for chart -->
+            <div style="display: none;">
+                <div id="historicalData">{{ results.historical_data | tojson | safe }}</div>
+            </div>
+            {% endif %}
+            
+            <!-- Search Tips -->
+            <div class="card mt-4">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-lightbulb me-2"></i>Search Tips
+                    </h5>
+                    <ul class="mb-0">
+                        <li>Enter the stock ticker symbol (e.g., AAPL for Apple)</li>
+                        <li>Use the official exchange suffix for international stocks (e.g., BMO.TO for Toronto Stock Exchange)</li>
+                        <li>Search is not case-sensitive</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js for price history -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const historicalDataElement = document.getElementById('historicalData');
+    
+    if (historicalDataElement) {
+        const historicalData = JSON.parse(historicalDataElement.textContent);
+        
+        if (historicalData.dates && historicalData.dates.length > 0) {
+            new Chart(document.getElementById('priceChart'), {
+                type: 'line',
+                data: {
+                    labels: historicalData.dates,
+                    datasets: [{
+                        label: 'Price',
+                        data: historicalData.prices,
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 0,
+                        pointHoverRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,  // KEY CHANGE HERE
+                    interaction: {
+                        mode: 'index',
+                        intersect: false
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return 'Price: $' + context.parsed.y.toFixed(2);
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            ticks: {
+                                callback: value => '$' + value.toFixed(2)
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                maxRotation: 0,
+                                autoSkipPadding: 50,
+                                callback: function(value, index) {
+                                    const date = new Date(historicalData.dates[index]);
+                                    return date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,58 @@
+.layout-container {
+    display: grid;
+    grid-template-columns: 2fr 2.5fr 1fr; /* Middle column pushed right */
+}
+
+.layout-container > .blue-rectangle {
+    grid-column: 1;
+    height: 100vh;
+    display: flex;
+    justify-content: first baseline;
+
+}
+
+.layout-container > .content-area {
+    grid-column: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    height: 100vh;
+    h1 {
+        font-weight: bolder;
+        font-size: 40px;
+    }
+}
+
+.login-button {
+    border: black 1px solid;
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.home-button {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    text-decoration: none;
+    font-size: 24px;
+    color: #007BFF;
+    background: white;
+    border: 2px solid #007BFF;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+}
+
+.home-button:hover {
+    background: #007BFF;
+    color: white;
+    transform: scale(1.1);
+}

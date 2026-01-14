@@ -1,0 +1,17 @@
+/* Just basic spacing - no complex layouts */
+body {
+    background-color: #f8f9fa;
+}
+
+.bg-light {
+    background-color: #f8f9fa !important;
+}
+
+.nav-link {
+    border-radius: 5px;
+    margin: 2px 0;
+}
+
+.nav-link:hover {
+    background-color: #e9ecef;
+}

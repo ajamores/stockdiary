@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/tabpic.svg') }}">
+    <title>Terms and Conditions - Stock Diary</title>
+    <style>
+        body {
+            background-color: #f8f9fa;
+            padding-top: 20px;
+            padding-bottom: 40px;
+        }
+        .terms-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #0056b3;
+            border-bottom: 3px solid #0056b3;
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+        }
+        h2 {
+            color: #0056b3;
+            margin-top: 35px;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+        .last-updated {
+            color: #6c757d;
+            font-style: italic;
+            margin-bottom: 30px;
+        }
+        .back-link {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+        }
+        ul {
+            line-height: 1.8;
+        }
+        .important-notice {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <a href="{{ url_for('main.home') }}" class="back-link btn btn-outline-primary">
+        <i class="fas fa-arrow-left me-2"></i>Back to Home
+    </a>
+
+    <div class="terms-container">
+        <h1><i class="fas fa-file-contract me-3"></i>Terms and Conditions</h1>
+        <p class="last-updated">Last Updated: November 2025</p>
+
+        <p class="lead">
+            Welcome to Stock Diary. By accessing or using our service, you agree to be bound by these Terms and Conditions. 
+            Please read them carefully before using our platform.
+        </p>
+
+        <div class="important-notice">
+            <strong><i class="fas fa-exclamation-triangle me-2"></i>Important Notice:</strong> 
+            Stock Diary is a portfolio tracking tool for educational and personal use only. We do not provide financial advice, 
+            investment recommendations, or broker services.
+        </div>
+
+        <h2>1. Acceptance of Terms</h2>
+        <p>
+            By creating an account and using Stock Diary, you acknowledge that you have read, understood, and agree to be 
+            bound by these Terms and Conditions and our Privacy Policy. If you do not agree to these terms, please do not 
+            use our service.
+        </p>
+
+        <h2>2. Service Description</h2>
+        <p>Stock Diary is a web-based portfolio tracking application that allows users to:</p>
+        <ul>
+            <li>Record and track stock purchases</li>
+            <li>Monitor portfolio performance over time</li>
+            <li>View real-time stock prices and historical data</li>
+            <li>Analyze investment returns and allocations</li>
+            <li>Search for stock information and statistics</li>
+        </ul>
+        <p>
+            <strong>Stock Diary is NOT:</strong>
+        </p>
+        <ul>
+            <li>A licensed financial advisor or investment adviser</li>
+            <li>A stock brokerage or trading platform</li>
+            <li>A provider of financial, tax, or legal advice</li>
+            <li>Responsible for your investment decisions or outcomes</li>
+        </ul>
+
+        <h2>3. User Accounts and Registration</h2>
+        <p><strong>3.1 Account Creation:</strong> You must provide accurate, current, and complete information during registration. 
+        You are responsible for maintaining the confidentiality of your account credentials.</p>
+        
+        <p><strong>3.2 Account Security:</strong> You are responsible for all activities that occur under your account. 
+        Notify us immediately of any unauthorized use.</p>
+        
+        <p><strong>3.3 Email Verification:</strong> You must verify your email address to activate your account and access 
+        all features.</p>
+
+        <h2>4. Data Accuracy and Disclaimer</h2>
+        <div class="important-notice">
+            <strong><i class="fas fa-info-circle me-2"></i>Critical Disclaimer:</strong>
+        </div>
+        <p><strong>4.1 No Warranties:</strong> Stock prices, market data, and financial information provided through 
+        Stock Diary are sourced from third-party providers (Yahoo Finance API). We do not guarantee the accuracy, 
+        completeness, or timeliness of this data.</p>
+        
+        <p><strong>4.2 User Responsibility:</strong> You are solely responsible for verifying the accuracy of all data 
+        entered into Stock Diary, including transaction amounts, prices, and dates.</p>
+        
+        <p><strong>4.3 Not Financial Advice:</strong> Nothing on Stock Diary constitutes financial, investment, legal, 
+        or tax advice. All content is for informational and educational purposes only.</p>
+        
+        <p><strong>4.4 Investment Risk:</strong> Investing in stocks involves risk, including the potential loss of 
+        principal. Past performance is not indicative of future results.</p>
+
+        <h2>5. Acceptable Use Policy</h2>
+        <p>You agree NOT to:</p>
+        <ul>
+            <li>Use the service for any illegal purpose or in violation of any laws</li>
+            <li>Attempt to gain unauthorized access to our systems or other users' accounts</li>
+            <li>Upload malicious code, viruses, or any harmful software</li>
+            <li>Use automated systems (bots, scrapers) to access the service without permission</li>
+            <li>Reverse engineer, decompile, or disassemble any part of the service</li>
+            <li>Share your account credentials with others</li>
+            <li>Use the service to provide financial advice to others</li>
+            <li>Misrepresent your identity or affiliation</li>
+        </ul>
+
+        <h2>6. Intellectual Property</h2>
+        <p><strong>6.1 Our Rights:</strong> Stock Diary, including its design, features, functionality, and content, 
+        is owned by us and protected by copyright, trademark, and other intellectual property laws.</p>
+        
+        <p><strong>6.2 Your Rights:</strong> You retain ownership of all data you input into Stock Diary 
+        (your entries, notes, portfolio information).</p>
+        
+        <p><strong>6.3 License:</strong> We grant you a limited, non-exclusive, non-transferable license to use 
+        Stock Diary for personal, non-commercial purposes.</p>
+
+        <h2>7. Data Privacy and Security</h2>
+        <p><strong>7.1 Your Data:</strong> We collect and store your portfolio data, transaction history, and account 
+        information as described in our Privacy Policy.</p>
+        
+        <p><strong>7.2 Security Measures:</strong> We implement industry-standard security measures to protect your data, 
+        including password hashing and secure database storage.</p>
+        
+        <p><strong>7.5 Data Deletion:</strong> You may request deletion of your account and all associated data at any time.</p>
+
+        <h2>8. Limitation of Liability</h2>
+        <div class="important-notice">
+            <strong><i class="fas fa-shield-alt me-2"></i>Liability Disclaimer:</strong>
+        </div>
+        <p>
+            TO THE MAXIMUM EXTENT PERMITTED BY LAW, STOCK DIARY AND ITS OPERATORS SHALL NOT BE LIABLE FOR:
+        </p>
+        <ul>
+            <li>Any investment losses or financial damages resulting from use of the service</li>
+            <li>Errors, omissions, or inaccuracies in stock prices or market data</li>
+            <li>Service interruptions, data loss, or technical failures</li>
+            <li>Actions taken based on information provided by the service</li>
+            <li>Third-party content or services linked from Stock Diary</li>
+            <li>Unauthorized access to your account or data breaches</li>
+        </ul>
+        <p>
+            YOU USE STOCK DIARY AT YOUR OWN RISK. THE SERVICE IS PROVIDED "AS IS" WITHOUT WARRANTIES OF ANY KIND.
+        </p>
+
+        <h2>9. Indemnification</h2>
+        <p>
+            You agree to indemnify and hold harmless Stock Diary, its operators, employees, and affiliates from any claims, 
+            damages, losses, or expenses (including legal fees) arising from:
+        </p>
+        <ul>
+            <li>Your use or misuse of the service

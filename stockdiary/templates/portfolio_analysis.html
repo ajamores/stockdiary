@@ -1,0 +1,389 @@
+{% extends "base.html" %}
+
+{% block title %}Portfolio Analysis - StockDiary{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="mb-4">Portfolio Analysis</h1>
+    
+    {% if portfolio_data and portfolio_data.portfolio_items %}
+    
+    <!-- Summary Stats -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted mb-2">Total Invested</h6>
+                    <h3 class="text-primary mb-0">${{ "{:,.2f}".format(portfolio_data.total_invested) }} C</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted mb-2">Current Value</h6>
+                    <h3 class="mb-0">${{ "{:,.2f}".format(portfolio_data.total_current_value) }} C</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted mb-2">Total Gain/Loss</h6>
+                    <h3 class="mb-0 {% if portfolio_data.total_gain_loss >= 0 %}text-success{% else %}text-danger{% endif %}">
+                        ${{ "{:,.2f}".format(portfolio_data.total_gain_loss) }} C
+                    </h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h6 class="text-muted mb-2">Return</h6>
+                    <h3 class="mb-0 {% if portfolio_data.total_gain_loss_percentage >= 0 %}text-success{% else %}text-danger{% endif %}">
+                        {{ "%.2f"|format(portfolio_data.total_gain_loss_percentage) }}%
+                    </h3>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Charts Row 1 -->
+    <div class="row mb-4">
+        <!-- Asset Allocation Pie Chart -->
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">
+                        <i class="fas fa-chart-pie me-2"></i>Asset Allocation
+                    </h5>
+                    <div style="position: relative; height: 300px;">
+                        <canvas id="allocationChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Performance Bar Chart -->
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">
+                        <i class="fas fa-chart-bar me-2"></i>Stock Performance
+                    </h5>
+                    <div style="position: relative; height: 300px;">
+                        <canvas id="performanceChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Charts Row 2 - NEW CHARTS -->
+    <div class="row mb-4">
+        <!-- Cost Basis vs Current Value Comparison -->
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">
+                        <i class="fas fa-balance-scale me-2"></i>Cost Basis vs Current Value
+                    </h5>
+                    <div style="position: relative; height: 300px;">
+                        <canvas id="costBasisChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Winners vs Losers Breakdown -->
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">
+                        <i class="fas fa-trophy me-2"></i>Winners vs Losers
+                    </h5>
+                    <div style="position: relative; height: 300px;">
+                        <canvas id="winnersLosersChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Holdings Table -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body">
+            <h5 class="card-title mb-3">
+                <i class="fas fa-table me-2"></i>Detailed Holdings
+            </h5>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Symbol</th>
+                            <th>Quantity</th>
+                            <th class="text-end">Avg Price</th>
+                            <th class="text-end">Current Price</th>
+                            <th class="text-end">Total Invested</th>
+                            <th class="text-end">Current Value</th>
+                            <th class="text-end">Gain/Loss</th>
+                            <th class="text-end">Return %</th>
+                            <th class="text-end">Weight</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in portfolio_data.portfolio_items %}
+                        <tr>
+                            <td>
+                                <strong>{{ item.symbol }}</strong>
+                                <span class="badge {% if item.currency == 'CAD' %}bg-primary{% else %}bg-warning{% endif %} ms-1">
+                                    {{ item.currency }}
+                                </span>
+                            </td>
+                            <td>{{ "{:,}".format(item.quantity) }}</td>
+                            <td class="text-end">${{ "{:,.2f}".format(item.avg_price) }} {{ item.currency[0] }}</td>
+                            <td class="text-end">
+                                {% if item.current_price %}
+                                    ${{ "{:,.2f}".format(item.current_price) }} {{ item.currency[0] }}
+                                {% else %}
+                                    <span class="text-muted">N/A</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">${{ "{:,.2f}".format(item.total_invested) }} {{ item.currency[0] }}</td>
+                            <td class="text-end">${{ "{:,.2f}".format(item.current_value) }} C</td>
+                            <td class="text-end {% if item.total_gain_loss >= 0 %}text-success{% else %}text-danger{% endif %}">
+                                ${{ "{:,.2f}".format(item.total_gain_loss) }} C
+                            </td>
+                            <td class="text-end {% if item.gain_loss_percentage >= 0 %}text-success{% else %}text-danger{% endif %}">
+                                {{ "%.2f"|format(item.gain_loss_percentage) }}%
+                            </td>
+                            <td class="text-end">
+                                {% set weight = (item.current_value / portfolio_data.total_current_value * 100) if portfolio_data.total_current_value > 0 else 0 %}
+                                {{ "%.1f"|format(weight) }}%
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Hidden data for charts -->
+    <div style="display: none;">
+        <div id="allocationData">{{ allocation_data | tojson | safe }}</div>
+        <div id="performanceData">{{ performance_data | tojson | safe }}</div>
+        <div id="portfolioItems">{{ portfolio_items_json | tojson | safe }}</div>
+    </div>
+    
+    {% else %}
+    <!-- Empty State -->
+    <div class="card border-0 shadow-sm text-center py-5">
+        <div class="card-body">
+            <i class="fas fa-chart-pie text-muted mb-3" style="font-size: 4rem;"></i>
+            <h4 class="text-muted mb-3">No Portfolio Data</h4>
+            <p class="text-muted mb-4">Add some stocks to your portfolio to see analysis.</p>
+            <a href="{{ url_for('entries.add_entry') }}" class="btn btn-primary btn-lg">
+                <i class="fas fa-plus me-2"></i>Add First Entry
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Chart.js Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const allocationData = JSON.parse(document.getElementById('allocationData').textContent);
+    const performanceData = JSON.parse(document.getElementById('performanceData').textContent);
+    const portfolioItems = JSON.parse(document.getElementById('portfolioItems').textContent);
+    
+    // Asset Allocation Pie Chart
+    if (allocationData.length > 0) {
+        new Chart(document.getElementById('allocationChart'), {
+            type: 'doughnut',
+            data: {
+                labels: allocationData.map(item => item.symbol),
+                datasets: [{
+                    data: allocationData.map(item => item.value),
+                    backgroundColor: [
+                        '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF',
+                        '#FF9F40', '#FF6384', '#C9CBCF', '#4BC0C0', '#FF6384'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: { 
+                        position: 'right',
+                        labels: {
+                            padding: 15,
+                            font: { size: 12 }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const item = allocationData[context.dataIndex];
+                                return `${item.symbol}: $${item.value.toLocaleString()} (${item.percentage.toFixed(1)}%)`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+    
+    // Performance Bar Chart
+    if (performanceData.length > 0) {
+        new Chart(document.getElementById('performanceChart'), {
+            type: 'bar',
+            data: {
+                labels: performanceData.map(item => item.symbol),
+                datasets: [{
+                    label: 'Gain/Loss %',
+                    data: performanceData.map(item => item.gain_loss_pct),
+                    backgroundColor: performanceData.map(item => 
+                        item.gain_loss_pct >= 0 ? '#10b981' : '#ef4444'
+                    )
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const item = performanceData[context.dataIndex];
+                                return [
+                                    `Return: ${item.gain_loss_pct.toFixed(2)}%`,
+                                    `Amount: $${item.gain_loss_amount.toLocaleString()}`
+                                ];
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        ticks: {
+                            callback: function(value) {
+                                return value + '%';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+    
+    // NEW CHART 1: Cost Basis vs Current Value (Grouped Bar Chart)
+    if (portfolioItems.length > 0) {
+        new Chart(document.getElementById('costBasisChart'), {
+            type: 'bar',
+            data: {
+                labels: portfolioItems.map(item => item.symbol),
+                datasets: [{
+                    label: 'Total Invested',
+                    data: portfolioItems.map(item => item.total_invested),
+                    backgroundColor: '#94a3b8'
+                }, {
+                    label: 'Current Value',
+                    data: portfolioItems.map(item => item.current_value),
+                    backgroundColor: '#3b82f6'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: { 
+                        position: 'top',
+                        labels: {
+                            padding: 10,
+                            font: { size: 11 }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return `${context.dataset.label}: $${context.parsed.y.toLocaleString()}`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return '$' + value.toLocaleString();
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+    
+    // NEW CHART 2: Winners vs Losers (Horizontal Bar Chart)
+    if (portfolioItems.length > 0) {
+        // Separate winners and losers
+        const winners = portfolioItems.filter(item => item.total_gain_loss >= 0);
+        const losers = portfolioItems.filter(item => item.total_gain_loss < 0);
+        
+        // Calculate totals
+        const winnersTotal = winners.reduce((sum, item) => sum + item.total_gain_loss, 0);
+        const losersTotal = Math.abs(losers.reduce((sum, item) => sum + item.total_gain_loss, 0));
+        const winnersCount = winners.length;
+        const losersCount = losers.length;
+        
+        new Chart(document.getElementById('winnersLosersChart'), {
+            type: 'bar',
+            data: {
+                labels: ['Winners', 'Losers'],
+                datasets: [{
+                    label: 'Total Gain/Loss',
+                    data: [winnersTotal, -losersTotal],
+                    backgroundColor: ['#10b981', '#ef4444']
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const index = context.dataIndex;
+                                const count = index === 0 ? winnersCount : losersCount;
+                                const value = Math.abs(context.parsed.x);
+                                return [
+                                    `Amount: $${value.toLocaleString()}`,
+                                    `Stocks: ${count}`
+                                ];
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: {
+                            callback: function(value) {
+                                return '$' + Math.abs(value).toLocaleString();
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

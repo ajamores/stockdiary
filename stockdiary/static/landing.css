@@ -1,0 +1,25 @@
+.login-area {
+    grid-column: 3;
+    text-align: end;
+}
+
+.sign-in-button {
+    background-color: #007BFF;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    text-decoration: none;
+    width: 350px;
+    text-align: center;
+    margin-top: 20px
+}
+
+.login-button {
+    border: black 1px solid;
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+    text-decoration: none;
+}

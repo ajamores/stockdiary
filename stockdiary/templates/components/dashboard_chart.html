@@ -1,0 +1,121 @@
+<!-- Chart.js script - Only load if there are entries -->
+{% if portfolio and portfolio|length > 0 %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const ctx = document.getElementById('myChart');
+    
+    // Get data from hidden div
+    const timelineDataElement = document.getElementById('timelineData');
+    let timelineData = [];
+    
+    if (timelineDataElement && timelineDataElement.textContent) {
+        try {
+            timelineData = JSON.parse(timelineDataElement.textContent);
+        } catch (e) {
+            console.error('Error parsing timeline data:', e);
+        }
+    }
+    
+    console.log('Timeline data for chart:', timelineData);
+    
+    if (!timelineData || timelineData.length === 0) {
+        console.log('No timeline data available for chart');
+        return;
+    }
+
+    // Extract dates and portfolio values
+    const dates = timelineData.map(item => item.date);
+    const portfolioValues = timelineData.map(item => item.portfolio_value);
+
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: dates,
+            datasets: [{
+                label: 'Portfolio Value ($)',
+                data: portfolioValues,
+                borderColor: '#36A2EB',
+                backgroundColor: 'rgba(54, 162, 235, 0.1)',
+                borderWidth: 3,
+                tension: 0.2,
+                fill: true,
+                pointBackgroundColor: '#36A2EB',
+                pointBorderColor: '#ffffff',
+                pointBorderWidth: 2,
+                pointRadius: 5,
+                pointHoverRadius: 7
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                title: {
+                    display: true,
+                    text: 'Investment Growth Timeline',
+                    font: {
+                        size: 16
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        afterLabel: function(context) {
+                            const index = context.dataIndex;
+                            const stock = timelineData[index].stock;
+                            const amount = timelineData[index].investment_amount;
+                            const quantity = timelineData[index].quantity;
+                            return [
+                                `Stock: ${stock}`,
+                                `Investment: $${amount.toFixed(2)}`,
+                                `Shares: ${quantity}`
+                            ];
+                        }
+                    }
+                },
+                legend: {
+                    display: true,
+                    position: 'top'
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Portfolio Value ($)',
+                        font: {
+                            size: 12
+                        }
+                    },
+                    ticks: {
+                        callback: function(value) {
+                            return '$' + value.toLocaleString();
+                        }
+                    }
+                },
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Date',
+                        font: {
+                            size: 12
+                        }
+                    }
+                }
+            },
+            interaction: {
+                intersect: false,
+                mode: 'index'
+            },
+            animations: {
+                tension: {
+                    duration: 1000,
+                    easing: 'linear'
+                }
+            }
+        }
+    });
+});
+</script>
+{% endif %}

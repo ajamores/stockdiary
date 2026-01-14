@@ -1,0 +1,363 @@
+{% extends "base.html" %}
+
+<!-- Set the title of the page -->
+{% block title %}Dashboard - StockDiary{% endblock %}
+
+<!-- Set the main content aka the middle column of the page -->
+{% block content %}
+
+    {% if current_user.is_admin %}
+        <a href="{{ url_for('auth.admin_dashboard') }}" class="nav-link">Admin Panel</a>
+    {% endif %}
+    
+    {% if user %}
+        <h1>Welcome, {{ user.username }}!</h1>
+
+    <!-- Combined Balance & Performance Card -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <!-- Current Value Section -->
+                        <div class="col-md-4 border-end">
+                            <div class="text-center py-2">
+                                <h6 class="card-subtitle text-muted mb-2">Current Value</h6>
+                                <h2 class="card-title text-primary mb-0">${{ "{:,.2f}".format(total_current_value) }} C</h2>
+                            </div>
+                        </div>
+                        
+                        <!-- Total Invested Section -->
+                        <div class="col-md-4 border-end">
+                            <div class="text-center py-2">
+                                <h6 class="card-subtitle text-muted mb-2">Total Invested</h6>
+                                <h2 class="card-title text-primary mb-0">${{ "{:,.2f}".format(total_invested) }} C</h2>
+                            </div>
+                        </div>
+                        
+                        <!-- Performance Section -->
+                        <div class="col-md-4">
+                            <div class="text-center py-2">
+                                <h6 class="card-subtitle text-muted mb-2">Portfolio Performance</h6>
+                                <h2 class="card-title {% if total_gain_loss >= 0 %}text-success{% else %}text-danger{% endif %} mb-0">
+                                    {% if total_gain_loss >= 0 %}+{% endif %}${{ "{:,.2f}".format(total_gain_loss) }} C
+                                </h2>
+                                <small class="{% if total_gain_loss >= 0 %}text-success{% else %}text-danger{% endif %}">
+                                    {% if total_gain_loss >= 0 %}+{% endif %}{{ "%.2f"|format(total_gain_loss_percentage) }}%
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- CAD vs US Assets Breakdown -->
+                    <div class="row mt-3 pt-3 border-top">
+                        <div class="col-md-6">
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted">CAD Assets:</span>
+                                <span class="fw-medium">
+                                    {% set cad_assets = portfolio | selectattr('currency', 'equalto', 'CAD') | list %}
+                                    {% set total_cad = cad_assets | sum(attribute='current_value_cad') %}
+                                    ${{ "{:,.2f}".format(total_cad) }} C
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex justify-content-between">
+                                <span class="text-muted">US Assets:</span>
+                                <span class="fw-medium">
+                                    {% set us_assets = portfolio | selectattr('currency', 'equalto', 'USD') | list %}
+                                    {% set total_usd = us_assets | sum(attribute='current_value') %}
+                                    ${{ "{:,.2f}".format(total_usd) }} U
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+        <!-- Time Range Filter -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h5 class="mb-0">Portfolio Performance</h5>
+            <div class="btn-group" role="group">
+                <a href="?range=1W" class="btn btn-sm btn-outline-primary {{ 'active' if selected_range == '1W' }}">
+                    1W
+                </a>
+                <a href="?range=1M" class="btn btn-sm btn-outline-primary {{ 'active' if selected_range == '1M' }}">
+                    1M
+                </a>
+                <a href="?range=3M" class="btn btn-sm btn-outline-primary {{ 'active' if selected_range == '3M' }}">
+                    3M
+                </a>
+                <a href="?range=6M" class="btn btn-sm btn-outline-primary {{ 'active' if selected_range == '6M' }}">
+                    6M
+                </a>
+                <a href="?range=1Y" class="btn btn-sm btn-outline-primary {{ 'active' if selected_range == '1Y' }}">
+                    1Y
+                </a>
+                <a href="?range=ALL" class="btn btn-sm btn-outline-primary {{ 'active' if selected_range == 'ALL' }}">
+                    ALL
+                </a>
+            </div>
+        </div>
+        
+        <!-- Chart Section - Only show if there are entries -->
+        {% if portfolio and portfolio|length > 0 %}
+            <div style="display: none;" id="timelineData">
+                {{ timeline_data | tojson | safe }}
+            </div>
+            
+            <div class="chart-container" style="position: relative; height: 400px; width: 100%;">
+                <canvas id="myChart"></canvas>
+            </div>
+        {% else %}
+            <!-- Empty State when no entries -->
+            <div class="card border-0 shadow-sm text-center py-5">
+                <div class="card-body">
+                    <div class="mb-4">
+                        <i class="fas fa-chart-line text-muted" style="font-size: 4rem;"></i>
+                    </div>
+                    <h4 class="text-muted mb-3">No Portfolio Data Yet</h4>
+                    <p class="text-muted mb-4">Start building your portfolio by adding your first stock entry.</p>
+                    <a href="{{ url_for('entries.add_entry') }}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-plus me-2"></i>Add Your First Entry
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+
+        {% include 'components/current_holdings.html' %}
+
+        <!-- Chart.js script - Only load if there are entries -->
+        {% if portfolio and portfolio|length > 0 %}
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            let chartInstance = null;
+            
+            function initializeChart() {
+                const timelineDataElement = document.getElementById('timelineData');
+                
+                if (!timelineDataElement) {
+                    console.error('Timeline data element not found');
+                    return;
+                }
+                
+                let timelineData;
+                try {
+                    timelineData = JSON.parse(timelineDataElement.textContent);
+                } catch (e) {
+                    console.error('Error parsing timeline data:', e);
+                    return;
+                }
+                
+                console.log('Timeline data:', timelineData);
+                
+                if (!timelineData || !timelineData.dates || timelineData.dates.length === 0) {
+                    console.log('No timeline data available');
+                    return;
+                }
+
+                const canvas = document.getElementById('myChart');
+                if (!canvas) {
+                    console.error('Canvas not found');
+                    return;
+                }
+
+                const ctx = canvas.getContext('2d');
+                
+                // Destroy existing chart if it exists
+                if (chartInstance) {
+                    chartInstance.destroy();
+                }
+                
+                // Get the selected time range from the URL or default to '1Y'
+                const urlParams = new URLSearchParams(window.location.search);
+                const selectedRange = urlParams.get('range') || '1Y';
+                
+                chartInstance = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: timelineData.dates,
+                        datasets: [
+                            {
+                                label: 'Portfolio Value',
+                                data: timelineData.values,
+                                borderColor: '#10b981',
+                                backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                                borderWidth: 2,
+                                tension: 0.4,
+                                fill: true,
+                                pointRadius: 0,
+                                pointHoverRadius: 5,
+                                pointBackgroundColor: '#10b981',
+                                pointBorderColor: '#fff',
+                                pointBorderWidth: 2
+                            },
+                            {
+                                label: 'Total Invested',
+                                data: timelineData.invested,
+                                borderColor: '#94a3b8',
+                                borderWidth: 1.5,
+                                tension: 0.4,
+                                fill: false,
+                                borderDash: [5, 5],
+                                pointRadius: 0,
+                                pointHoverRadius: 0
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: {
+                            mode: 'index',
+                            intersect: false,
+                        },
+                        plugins: {
+                            legend: {
+                                display: true,
+                                position: 'top',
+                                align: 'end',
+                                labels: {
+                                    boxWidth: 12,
+                                    boxHeight: 12,
+                                    padding: 15,
+                                    font: {
+                                        size: 12
+                                    }
+                                }
+                            },
+                            tooltip: {
+                                backgroundColor: 'rgba(0, 0, 0, 0.85)',
+                                padding: 12,
+                                cornerRadius: 6,
+                                displayColors: false,
+                                callbacks: {
+                                    title: function(context) {
+                                        const date = new Date(context[0].label);
+                                        return date.toLocaleDateString('en-US', { 
+                                            month: 'short', 
+                                            day: 'numeric', 
+                                            year: 'numeric' 
+                                        });
+                                    },
+                                    label: function(context) {
+                                        if (context.datasetIndex === 0) {
+                                            const value = context.parsed.y;
+                                            const inv = timelineData.invested[context.dataIndex];
+                                            const gain = value - inv;
+                                            const gainPct = inv > 0 ? ((gain / inv) * 100).toFixed(2) : 0;
+                                            
+                                            return [
+                                                `Portfolio: $${value.toLocaleString()}`,
+                                                `Invested: $${inv.toLocaleString()}`,
+                                                `Gain/Loss: ${gain >= 0 ? '+' : ''}$${gain.toLocaleString()} (${gain >= 0 ? '+' : ''}${gainPct}%)`
+                                            ];
+                                        }
+                                        return null;
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: {
+                                    color: 'rgba(0, 0, 0, 0.05)'
+                                },
+                                ticks: {
+                                    callback: function(value) {
+                                        return '$' + value.toLocaleString();
+                                    },
+                                    font: {
+                                        size: 11
+                                    }
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    display: false
+                                },
+                                ticks: {
+                                    maxRotation: 0,
+                                    autoSkip: true,
+                                    maxTicksLimit: 12,
+                                    font: {
+                                        size: 11
+                                    },
+                                    callback: function(value, index) {
+                                        const date = new Date(timelineData.dates[index]);
+                                        
+                                        // Dynamic labels based on time range
+                                        switch(selectedRange) {
+                                            case '1W':
+                                                // For 1 week, show day names
+                                                return date.toLocaleDateString('en-US', { weekday: 'short' });
+                                            case '1M':
+                                            case '3M':
+                                                // For 1-3 months, show month/day
+                                                return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                                            case '6M':
+                                                // For 6 months, show month only
+                                                return date.toLocaleDateString('en-US', { month: 'short' });
+                                            case '1Y':
+                                            case 'ALL':
+                                            default:
+                                                // For 1 year+, show month/year for fewer labels
+                                                if (index % 30 === 0 || index === timelineData.dates.length - 1) {
+                                                    return date.toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
+                                                }
+                                                return '';
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // Initialize chart on page load
+            initializeChart();
+        });
+        </script>
+        {% endif %}
+    {% endif %}
+{% endblock %}
+
+<!-- Set the sidebar aka the right column of the page -->
+{% block sidebar %}
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Recent Entries</h5>
+        </div>
+        <div class="card-body">
+            {% if recent_entries %}
+                <div class="list-group">
+                    {% for entry in recent_entries %}
+                    <div class="list-group-item">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">
+                                <span class="badge bg-success">BUY</span>
+                                {{ entry.symbol }}
+                            </h6>
+                            <small>${{ "{:,.2f}".format(entry.amount) }}</small>
+                        </div>
+                        <p class="mb-1">{{ "{:,}".format(entry.quantity) }} shares @ ${{ "{:,.2f}".format(entry.price) }}</p>
+                        <small class="text-muted">{{ entry.entry_date }}</small>
+                        {% if entry.notes %}
+                        <div class="mt-2">
+                            <small class="text-muted">Notes: {{ entry.notes }}</small>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-muted">No recent activity.</p>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

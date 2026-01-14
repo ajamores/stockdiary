@@ -1,0 +1,59 @@
+<div class="table-responsive">
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th>Stock</th>
+                <th class="text-end">Quantity</th>
+                <th class="text-end">Avg Price</th>
+                <th class="text-end">Current Price</th>
+                <th class="text-end">Current Value</th>
+                <th class="text-end">Total Invested</th>
+                <th class="text-end">Change</th>
+            </tr>
+        </thead>
+        {% if portfolio %}
+            {% for item in portfolio %}
+            <tr>
+                <td>
+                    {{ item.symbol }}
+                    <span class="badge {% if item.currency == 'CAD' %}bg-primary{% else %}bg-warning{% endif %} ms-1">
+                        {{ item.currency }}
+                    </span>
+                </td>
+                <td class="text-end">{{ "{:,}".format(item.quantity) }}</td>
+                <td class="text-end">${{ "{:,.2f}".format(item.avg_price) }} {{ item.currency[0] }}</td>
+                <td class="text-end">
+                    {% if item.price_updated %}
+                        ${{ "{:,.2f}".format(item.current_price) }} {{ item.currency[0] }}
+                    {% else %}
+                        <span class="text-muted">N/A</span>
+                    {% endif %}
+                </td>
+                <td class="text-end">${{ "{:,.2f}".format(item.current_value) }} C</td>
+                <td class="text-end">${{ "{:,.2f}".format(item.total_invested) }} {{ item.currency[0] }}</td>
+                <td class="text-end {% if item.total_gain_loss >= 0 %}text-success{% else %}text-danger{% endif %}">
+                    {% if item.total_gain_loss >= 0 %}
+                        +${{ "{:,.2f}".format(item.total_gain_loss) }} C
+                    {% else %}
+                        ${{ "{:,.2f}".format(item.total_gain_loss) }} C
+                    {% endif %}
+                    <br>
+                    <small>
+                        {% if item.gain_loss_percentage >= 0 %}
+                            +{{ "%.2f"|format(item.gain_loss_percentage) }}%
+                        {% else %}
+                            {{ "%.2f"|format(item.gain_loss_percentage) }}%
+                        {% endif %}
+                    </small>
+                </td>
+            </tr>
+            {% endfor %}
+        {% else %}
+            <tr>
+                <td colspan="7" class="text-center text-muted py-3">
+                    No holdings yet. <a href="{{ url_for('entries.add_entry') }}">Add your first entry</a>
+                </td>
+            </tr>
+        {% endif %}
+    </table>
+</div>

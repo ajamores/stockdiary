@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}Add Entry - Stock Diary{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h2>Add New Entry</h2>
+    <form method="POST">
+        {{ form.hidden_tag() }}
+        
+        <!-- Action Type Dropdown...when sell feature is added -->
+        <!-- <div class="mb-3">
+            {{ form.entry_type.label(class="form-label") }}
+            {{ form.entry_type(class="form-select", id="entryType", onchange="toggleFields()") }}
+        </div> -->
+
+        <!-- Hidden buy entry type -->
+        <input type="hidden" name="entry_type" value="buy">
+
+        <!-- Form Fields -->
+        <div class="mb-3" id="formField" >
+            <div class="mb-3">
+                {{ form.entry_date.label(class="form-label") }}
+                {{ form.entry_date(class="form-control", min=min_date, max=max_date) }}
+                 <div class="form-text">
+                    Date range: {{ min_date }} to {{ max_date }}<br>
+                    <small>Date must be within the last year</small>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                {{ form.symbol.label(class="form-label") }}
+                {{ form.symbol(class="form-select") }}
+            </div>
+
+            <!-- Quantity and Price -->
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    {{ form.quantity.label(class="form-label") }}
+                    {{ form.quantity(class="form-control", placeholder="Number of shares") }}
+                </div>
+                <div class="col-md-6 mb-3">
+                    {{ form.price.label(class="form-label") }}
+                    {{ form.price(class="form-control", placeholder="Price per share") }}
+                </div>
+            </div>
+
+            <!-- Auto-calculated Total (read-only) -->
+            <div class="mb-3">
+                {{ form.amount.label(class="form-label") }}
+                {{ form.amount(class="form-control", placeholder="Total amount", id="totalAmount") }}
+            </div>
+
+            <!-- Notes -->
+            <div class="mb-3">
+                {{ form.notes.label(class="form-label") }}
+                {{ form.notes(class="form-control", rows="3", placeholder="Why did you make this trade? (optional)") }}
+                
+            </div>
+        </div>
+       
+        <!-- Submit Button (initially hidden) -->
+        <button type="submit" class="btn btn-primary" id="addEntryButton" style>Add Entry</button>
+
+        <!-- Flash messages -->
+        <div class="container mt-3">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        {% if category == 'entries_error' %}
+                            <!-- Show entries_error as danger alert on this page -->
+                            <div class="alert alert-danger alert-dismissible fade show">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% elif category != 'entries_error' %}
+                            <!-- Show all other flash messages normally -->
+                            <div class="alert alert-{{ category }} alert-dismissible fade show">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </div>
+    </form>
+</div>
+
+
+<script>
+/**
+ * Auto-calculate total amount when quantity or price changes
+ */
+function calculateTotal() {
+    const quantity = document.getElementById('quantity');
+    const price = document.getElementById('price');
+    const totalField = document.getElementById('totalAmount');
+
+    console.log('Quantity:', quantity.value);
+    console.log('Price:', price.value);
+    
+    if (quantity && price && quantity.value && price.value) {
+        const total = (parseFloat(quantity.value) * parseFloat(price.value)).toFixed(2);
+        console.log('Calculated Total:', total);
+        totalField.value = total;
+    } else {
+        totalField.value = '';
+    }
+
+    console.log('Total:', totalField.value);
+}
+
+function toggleFields() {
+    const entryType = document.getElementById('entryType').value;
+    const formField = document.getElementById('formField');
+    const addEntryButton = document.getElementById('addEntryButton');
+    
+    // Show form and button only if an action is selected (not empty)
+    if (entryType === 'buy' || entryType === 'sell') {
+        formField.style.display = 'block';
+        addEntryButton.style.display = 'block';
+    } else {
+        formField.style.display = 'none';
+        addEntryButton.style.display = 'none';
+    }
+}
+
+// Add event listeners
+document.addEventListener('DOMContentLoaded', function() {
+    const quantity = document.getElementById('quantity');
+    const price = document.getElementById('price');
+    
+    if (quantity && price) {
+        quantity.addEventListener('input', calculateTotal);
+        price.addEventListener('input', calculateTotal);
+    }
+    
+    // Initialize the form state on page load
+    toggleFields();
+});
+
+// Also call toggleFields when the page loads to set initial state
+document.addEventListener('DOMContentLoaded', toggleFields);
+</script>
+{% endblock %}

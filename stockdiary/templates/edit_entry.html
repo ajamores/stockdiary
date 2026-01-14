@@ -1,0 +1,145 @@
+<!-- templates/edit_entry.html -->
+{% extends "base.html" %}
+
+{% block title %}Edit Entry - StockDiary{% endblock %}
+
+{% block content %}
+
+<!-- Add this flash message section at the top -->
+{% with messages = get_flashed_messages(with_categories=true, category_filter=["entries_error", "success", "error"]) %}
+  {% if messages %}
+    <div class="container mb-4">
+      {% for category, message in messages %}
+        <div class="alert alert-{{ 'danger' if category == 'entries_error' or category == 'error' else 'success' }} alert-dismissible fade show" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="fas fa-edit me-2"></i>Edit Entry #{{ entry.entry_id }}
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            {{ form.entry_type.label }}
+                            {{ form.entry_type(class="form-control") }}
+                            {% for error in form.entry_type.errors %}
+                                <div class="text-danger">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.entry_date.label }}
+                            {{ form.entry_date(class="form-control") }}
+                            {% for error in form.entry_date.errors %}
+                                <div class="text-danger">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            {{ form.symbol.label }}
+                            {{ form.symbol(class="form-control") }}
+                            {% for error in form.symbol.errors %}
+                                <div class="text-danger">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-3">
+                            {{ form.quantity.label }}
+                            {{ form.quantity(class="form-control") }}
+                            {% for error in form.quantity.errors %}
+                                <div class="text-danger">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-3">
+                            {{ form.price.label }}
+                            {{ form.price(class="form-control") }}
+                            {% for error in form.price.errors %}
+                                <div class="text-danger">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.amount.label }}
+                        {{ form.amount(class="form-control", readonly=true) }}
+                        {% for error in form.amount.errors %}
+                            <div class="text-danger">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.notes.label }}
+                        {{ form.notes(class="form-control", rows=3) }}
+                        {% for error in form.notes.errors %}
+                            <div class="text-danger">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('entries.entries') }}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-1"></i>Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-1"></i>Update Entry
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+
+    console.log('Quantity:', quantity.value);
+    console.log('Price:', price.value);
+/**
+ * Auto-calculate total amount when quantity or price changes
+ */
+function calculateTotal() {
+    const quantity = document.getElementById('quantity');
+    const price = document.getElementById('price');
+    const totalField = document.getElementById('amount');
+
+    console.log('Quantity:', quantity.value);
+    console.log('Price:', price.value);
+    
+    if (quantity && price && quantity.value && price.value) {
+        const total = (parseFloat(quantity.value) * parseFloat(price.value)).toFixed(2);
+        console.log('Calculated Total:', total);
+        totalField.value = total;
+    } else {
+        totalField.value = '';
+    }
+
+    console.log('Total:', totalField.value);
+}
+
+// Add event listeners
+document.addEventListener('DOMContentLoaded', function() {
+    const quantity = document.getElementById('quantity');
+    const price = document.getElementById('price');
+    
+    if (quantity && price) {
+        quantity.addEventListener('input', calculateTotal);
+        price.addEventListener('input', calculateTotal);
+    }
+    
+});
+
+</script>
+{% endblock %}
+

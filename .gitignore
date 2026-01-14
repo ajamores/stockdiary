@@ -1,0 +1,19 @@
+# .gitignore
+.env
+__pycache__/
+*.pyc
+instance/
+.DS_Store
+*.log
+.env.pythonanywhere
+.env.csunix
+
+# Virtual environment
+venv/
+.venv/
+
+# Pytest cache
+.pytest_cache/
+
+# Egg info
+*.egg-info/

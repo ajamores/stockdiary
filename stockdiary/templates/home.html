@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <title>Stock Diary</title>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row align-items-center">
+            <!-- Blue rectangle section - hidden on mobile -->
+            <div class="col-3 d-none d-lg-block position-relative p-0">
+                <img src="{{url_for('static', filename='images/right-section.png')}}" alt="blue rec" class="img-fluid h-100 w-100" style="object-fit: cover;">
+            </div>
+            
+            <!-- Content area -->
+            <div class="col-9 col-md-8 col-lg-6 mx-5 d-flex align-items-center justify-content-center pb-5 pt-5 pt-md-0">
+                <div class="text-center w-100" style="max-width: 400px;">
+                    <h1 class="display-4 fw-bold mb-4">Stock Diary</h1>
+                    
+                    <img src="{{url_for('static', filename='images/logo.png')}}" alt="logo" class="img-fluid mb-4" style="max-height: 120px;">
+                    
+                    <div class="mb-4">
+                        <a href="{{url_for('auth.register')}}" class="btn btn-primary btn-lg w-100 mb-3">
+                            Sign Up
+                        </a>
+                    </div>
+                    
+                    <p class="text-muted mb-4">
+                        By creating an account, you agree to our <a href="{{url_for('main.terms')}}" class="text-decoration-none">Terms and Conditions</a>
+                    </p>
+                    
+                    <div class="border-top pt-3">
+                        <p class="mb-0">
+                            Already have an account? 
+                            <a href="{{url_for('auth.login')}}" class="text-decoration-none fw-bold">Login</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
